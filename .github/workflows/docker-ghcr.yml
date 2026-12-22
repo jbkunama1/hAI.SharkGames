@@ -1,0 +1,119 @@
+name: Build & Push Docker Image (GHCR)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-ghcr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: jbkunama1/hai-sharkgames
+
+jobs:
+  validate:
+    name: Validate games.json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate game registry
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          d = json.load(open('games/games.json', encoding='utf-8'))
+          ids, bad = set(), []
+          for g in d['games']:
+              gid = g.get('id')
+              if not gid or not g.get('title'):
+                  bad.append('missing id/title: ' + str(g))
+              if gid in ids:
+                  bad.append('duplicate id: ' + str(gid))
+              ids.add(gid)
+              for k in ('repo', 'play', 'apk'):
+                  v = g.get(k, '')
+                  if v and not v.startswith('https://'):
+                      bad.append(str(gid) + ': ' + k + ' is not https')
+              s = g.get('screenshot', '')
+              if s and not (s.startswith('https://') or re.match(r'^assets/[\w./-]+$', s)):
+                  bad.append(str(gid) + ': invalid screenshot path')
+          if bad:
+              print('\n'.join(bad))
+              sys.exit(1)
+          print('OK:', len(ids), 'games')
+          PY
+
+  build-and-push:
+    name: Build Multi-Arch & Push to GHCR
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync registry into portal
+        run: cp games/games.json portal/games.json
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+
+      - name: Build single-arch image for Trivy scan
+        uses: docker/build-push-action@v6
+        with:
+          context: ./portal
+          platforms: linux/amd64
+          load: true
+          tags: hai-sharkgames:scan
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: hai-sharkgames:scan
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Build and push multi-arch image (amd64 + arm64)
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./portal
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
