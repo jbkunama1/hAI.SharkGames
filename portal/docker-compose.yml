@@ -1,12 +1,14 @@
 services:
   sharkgames-portal:
     build:
-      context: ./portal
+      context: .
     image: hai-sharkgames-portal:latest
     container_name: sharkgames-portal
     restart: unless-stopped
     ports:
-      - "${PORTAL_PORT:-8088}:8080"
+      - "${PORTAL_PORT:-8180}:8080"
+    networks:
+      - highfishNetwork
     read_only: true
     tmpfs:
       - /tmp
@@ -21,3 +23,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+networks:
+  highfishNetwork:
+    external: true

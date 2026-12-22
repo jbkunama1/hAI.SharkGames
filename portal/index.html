@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="ocean">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131f">
+<meta name="description" content="hAI.SharkGames – Spiele, gebaut mit KI. Spielen, ansehen, selber bauen.">
 <title>hAI.SharkGames</title>
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
-<header><h1>🦈 hAI.SharkGames</h1><input id="q" type="search" placeholder="Spiel suchen…" aria-label="Suche"></header>
-<main><div id="grid" class="grid"></div><p id="empty" hidden>Keine Spiele gefunden.</p></main>
-<script src="app.js"></script>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="glass top">
+  <a class="brand" href="./"><span class="logo">🦈</span><span>hAI.SharkGames</span></a>
+  <nav id="themes" class="themes" aria-label="Theme wählen"></nav>
+</header>
+<section class="hero">
+  <p class="kicker">Spielesammlung</p>
+  <h1>Spiele, <em>gebaut</em> mit KI.</h1>
+  <p class="lead">Strategie, Quiz, Shooter und Unterrichtsspiele an einem Ort – direkt spielen oder den Code zum Selberbauen holen.</p>
+  <div id="stats" class="stats"></div>
+</section>
+<section class="tools">
+  <input id="q" class="glass" type="search" placeholder="Spiel suchen…" aria-label="Suche" autocomplete="off">
+  <div id="chips" class="chips" role="group" aria-label="Genre-Filter"></div>
+</section>
+<main>
+  <div id="grid" class="grid"></div>
+  <p id="empty" class="glass note" hidden>Keine Spiele gefunden.</p>
+</main>
+<footer class="glass foot"><span>© hAI.SharkGames</span><span>Mit ♥ gebaut – Open Source auf GitHub</span></footer>
 </body>
 </html>
