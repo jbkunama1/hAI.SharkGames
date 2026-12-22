@@ -1,5 +1,105 @@
 {
   "schema": 1,
   "updated": "2026-12-22",
-  "games": []
+  "games": [
+    {
+      "id": "hai-kim",
+      "title": "KIM – Korean Impossible Mission",
+      "description": "Satirischer Retro-Empire-Builder im Stil von Kaiser und SimCity: Führe ab 1954 eine Dynastie über 100 Jahre, baue Provinzen, handle, führe Taktikmissionen. 5 Sprachen, läuft komplett im Browser.",
+      "screenshot": "https://raw.githubusercontent.com/jbkunama1/hAI.KIM/main/screenshot_I.jpg",
+      "repo": "https://github.com/jbkunama1/hAI.KIM",
+      "play": "https://jbkunama1.github.io/hAI.KIM/",
+      "genre": "Strategie",
+      "tech": ["React", "Vite", "TypeScript", "Tailwind", "Docker"],
+      "status": "playable"
+    },
+    {
+      "id": "trt-technikjeopardy",
+      "title": "Technik Jeopardy",
+      "description": "Jeopardy-Webapp für den Technikunterricht (Bildungsplan BW 2016, Sek I) mit 750 Fragen, Teammodus, Klassenstufen-Filter und Admin-Bereich.",
+      "screenshot": "https://raw.githubusercontent.com/jbkunama1/trt.TechnikJeopardy/main/game.gif",
+      "repo": "https://github.com/jbkunama1/trt.TechnikJeopardy",
+      "play": "https://jbkunama1.github.io/trt.TechnikJeopardy/",
+      "genre": "Quiz",
+      "tech": ["Python", "Flask", "SQLite", "Docker"],
+      "status": "playable"
+    },
+    {
+      "id": "hai-blackoutlab",
+      "title": "Blackout Lab",
+      "description": "Kooperatives Online-Escape-Game zur Energiewende für den Unterricht ab Klasse 8: sechs Level plus drei Bonus-Level zu Stromausfall, Speichern und Solartechnik, ohne Login und Backend.",
+      "screenshot": "https://raw.githubusercontent.com/jbkunama1/hAI.BlackOutLab/main/game.gif",
+      "repo": "https://github.com/jbkunama1/hAI.BlackOutLab",
+      "play": "",
+      "genre": "Escape-Game",
+      "tech": ["HTML", "CSS", "JavaScript", "Docker"],
+      "status": "playable"
+    },
+    {
+      "id": "hai-dukeit",
+      "title": "NUKE EM 3D",
+      "description": "Retro-3D-Boomer-Shooter im Stil der 90er, inspiriert von Duke Nukem 3D, auf neonbeleuchteten Hollywood-Dächern und Straßen.",
+      "screenshot": "",
+      "repo": "https://github.com/jbkunama1/hAI.DukeIt",
+      "play": "",
+      "genre": "Shooter",
+      "tech": ["Vite", "TypeScript", "Docker"],
+      "status": "prototype"
+    },
+    {
+      "id": "hai-anstossstudio",
+      "title": "ANSTOSS Studio",
+      "description": "Moderner Fußballmanager im Stil der 90er-Klassiker mit 1. und 2. Liga, Pokal, Taktik, Training, Finanzen, Transfermarkt und Live-Konferenz.",
+      "screenshot": "",
+      "repo": "https://github.com/jbkunama1/hAI.AnstossStudio",
+      "play": "",
+      "genre": "Sport-Manager",
+      "tech": ["Vite", "TypeScript"],
+      "status": "prototype"
+    },
+    {
+      "id": "trt-razziaquiz",
+      "title": "Razzia Quiz",
+      "description": "Selbst gehostetes Live-Quiz im Stil von Kahoot! mit Echtzeit-Buzzer, Manager-Dashboard und eigenen Fragenkatalogen. Docker-Deployment für Razzia von Ralex91.",
+      "screenshot": "",
+      "repo": "https://github.com/jbkunama1/trt.RazziaQuiz",
+      "play": "",
+      "genre": "Quiz",
+      "tech": ["Docker", "Node.js", "Socket.io", "nginx"],
+      "status": "playable"
+    },
+    {
+      "id": "aistudio-interiordesigner",
+      "title": "Interiordesigner – The Game",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://interiordesigner-the-game.ai.studio",
+      "genre": "",
+      "tech": ["Google AI Studio"],
+      "status": "prototype"
+    },
+    {
+      "id": "aistudio-weltreise",
+      "title": "hAI Weltreise",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://hai-weltreise.ai.studio",
+      "genre": "",
+      "tech": ["Google AI Studio"],
+      "status": "prototype"
+    },
+    {
+      "id": "aistudio-globetrotter",
+      "title": "hAI Globetrotter",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://hai-globetrotter.ai.studio",
+      "genre": "",
+      "tech": ["Google AI Studio"],
+      "status": "prototype"
+    }
+  ]
 }
