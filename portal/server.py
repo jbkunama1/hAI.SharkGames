@@ -16,7 +16,8 @@ PORT = int(os.environ.get('PORT', '8080'))
 MAX_BODY = 2 * 1024 * 1024
 MAX_FONT = 1_500_000
 SESSION_TTL = 8 * 3600
-ADMIN_ENABLED = len(ADMIN_PASSWORD) >= 12
+MIN_PW = 4
+ADMIN_ENABLED = len(ADMIN_PASSWORD) >= MIN_PW
 PW_DIGEST = hashlib.sha256(ADMIN_PASSWORD.encode()).digest()
 
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,47}$')
@@ -367,6 +368,11 @@ class H(BaseHTTPRequestHandler):
                 return self.err(405, 'Methode nicht erlaubt')
             if path == '/healthz':
                 return self.out(200, b'ok', 'text/plain')
+            if path == '/games.json':
+                c = db()
+                data = {'games': list_rows(c, 'games')}
+                c.close()
+                return self.js(200, data)
             if path.startswith('/fonts/'):
                 return self.font(path)
             return self.static(path)
@@ -414,7 +420,7 @@ class H(BaseHTTPRequestHandler):
         if not path.startswith('/api/admin/'):
             return self.err(404, 'Nicht gefunden')
         if not ADMIN_ENABLED:
-            return self.err(503, 'Admin deaktiviert: ADMIN_PASSWORD (min. 12 Zeichen) setzen')
+            return self.err(503, f'Admin deaktiviert: ADMIN_PASSWORD (min. {MIN_PW} Zeichen) setzen')
         sub = path[len('/api/admin/'):]
         if method != 'GET' and not self.origin_ok():
             return self.err(403, 'Origin nicht erlaubt')
@@ -562,7 +568,7 @@ class H(BaseHTTPRequestHandler):
 def main():
     init_db()
     if not ADMIN_ENABLED:
-        print('Hinweis: Admin-Bereich deaktiviert (ADMIN_PASSWORD fehlt oder < 12 Zeichen)', file=sys.stderr)
+        print(f'Hinweis: Admin-Bereich deaktiviert (ADMIN_PASSWORD fehlt oder < {MIN_PW} Zeichen)', file=sys.stderr)
     srv = ThreadingHTTPServer(('0.0.0.0', PORT), H)
     srv.daemon_threads = True
     srv.serve_forever()
