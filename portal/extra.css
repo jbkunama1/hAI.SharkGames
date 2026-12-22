@@ -1,0 +1,5 @@
+.noanim *{animation:none!important;transition:none!important}
+.noanim .card{opacity:1;transform:none}
+.themes[hidden]{display:none}
+.themes button{background:var(--c)}
+.card,.stat,.note,.foot{border-radius:var(--r)}

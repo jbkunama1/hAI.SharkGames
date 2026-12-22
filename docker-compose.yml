@@ -7,10 +7,17 @@ services:
       - "${PORTAL_PORT:-8180}:8080"
     networks:
       - highfishNetwork
+    environment:
+      # Admin-Bereich unter /admin; min. 12 Zeichen, sonst bleibt er deaktiviert
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # 1, wenn ein Reverse Proxy davor steht (echte Client-IP, Secure-Cookie bei https)
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+    volumes:
+      - sharkgames-data:/data
     read_only: true
     tmpfs:
       - /tmp:noexec,nosuid,size=16m
-      - /var/cache/nginx:noexec,nosuid,size=32m
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -18,7 +25,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 128M
+          memory: 192M
           cpus: "0.50"
     logging:
       driver: json-file
@@ -26,11 +33,14 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=2)"]
       interval: 30s
       timeout: 3s
       retries: 3
       start_period: 5s
+
+volumes:
+  sharkgames-data:
 
 networks:
   highfishNetwork:

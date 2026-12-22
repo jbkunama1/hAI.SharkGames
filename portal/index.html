@@ -7,18 +7,20 @@
 <meta name="description" content="hAI.SharkGames – Spiele, gebaut mit KI. Spielen, ansehen, selber bauen.">
 <title>hAI.SharkGames</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
+<script src="theme.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="glass top">
-  <a class="brand" href="./"><span class="logo">🦈</span><span>hAI.SharkGames</span></a>
+  <a class="brand" href="./"><span class="logo">🦈</span><span id="brand">hAI.SharkGames</span></a>
   <nav id="themes" class="themes" aria-label="Theme wählen"></nav>
 </header>
 <section class="hero">
-  <p class="kicker">Spielesammlung</p>
+  <p class="kicker" id="kicker">Spielesammlung</p>
   <h1>Spiele, <em>gebaut</em> mit KI.</h1>
-  <p class="lead">Strategie, Quiz, Shooter und Unterrichtsspiele an einem Ort – direkt spielen oder den Code zum Selberbauen holen.</p>
+  <p class="lead" id="lead">Strategie, Quiz, Shooter und Unterrichtsspiele an einem Ort – direkt spielen oder den Code zum Selberbauen holen.</p>
   <div id="stats" class="stats"></div>
 </section>
 <section class="tools">

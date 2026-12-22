@@ -2,29 +2,36 @@
   const $=id=>document.getElementById(id);
   const grid=$('grid'),empty=$('empty'),q=$('q'),chipsEl=$('chips'),themesEl=$('themes'),statsEl=$('stats');
   const root=document.documentElement,KEY='shark-theme';
-  const THEMES=[['ocean','Ocean','#07131f'],['neon','Neon','#0a0614'],['aurora','Aurora','#06130f'],['sunset','Sunset','#170a10'],['light','Light','#eef3f8']];
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   const safeUrl=u=>{try{return new URL(u).protocol==='https:'?u:null}catch(e){return null}};
   const safeImg=u=>{if(typeof u!=='string'||!u)return null;if(/^assets\/[\w.\-\/]+\.(png|jpe?g|webp|gif|svg)$/i.test(u)&&!u.includes('..'))return u;return safeUrl(u)};
   const link=(cls,label,href)=>{const a=el('a',cls,label);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a};
 
-  function setTheme(t){
-    if(!THEMES.some(x=>x[0]===t))t='ocean';
-    root.dataset.theme=t;
-    try{localStorage.setItem(KEY,t)}catch(e){}
-    const m=document.querySelector('meta[name=theme-color]');
-    if(m)m.setAttribute('content',THEMES.find(x=>x[0]===t)[2]);
-    themesEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
-  }
-  for(const [id,label] of THEMES){
-    const b=el('button');b.type='button';b.dataset.t=id;b.title=label;b.setAttribute('aria-label','Theme '+label);
-    b.addEventListener('click',()=>setTheme(id));themesEl.append(b);
-  }
-  let saved='ocean';try{saved=localStorage.getItem(KEY)||'ocean'}catch(e){}
-  setTheme(saved);
+  let data={settings:{},themes:[],games:[],fonts:[]};
+  try{const r=await fetch('/api/public',{cache:'no-store'});if(!r.ok)throw 0;data=await r.json()}catch(e){}
+  const S=data.settings||{},themes=data.themes||[],games=data.games||[];
 
-  let games=[];
-  try{const r=await fetch('games.json',{cache:'no-store'});games=(await r.json()).games||[];}catch(e){games=[];}
+  SG.applySettings(root,S);
+  SG.loadFonts(data.fonts);
+  if(S.siteTitle){$('brand').textContent=S.siteTitle;document.title=S.siteTitle}
+  if(typeof S.kicker==='string')$('kicker').textContent=S.kicker;
+  if(typeof S.lead==='string')$('lead').textContent=S.lead;
+
+  function setTheme(id,persist){
+    const t=themes.find(x=>x.id===id)||themes.find(x=>x.id===S.defaultTheme)||themes[0];
+    if(!t)return;
+    SG.applyTheme(root,t);
+    if(persist){try{localStorage.setItem(KEY,t.id)}catch(e){}}
+    themesEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t.id)));
+  }
+  themesEl.hidden=S.themeSwitcher===false;
+  for(const t of themes){
+    const b=el('button');b.type='button';b.dataset.t=t.id;b.title=t.label;b.setAttribute('aria-label','Theme '+t.label);
+    b.style.setProperty('--c',SG.swatch(t));
+    b.addEventListener('click',()=>setTheme(t.id,true));themesEl.append(b);
+  }
+  let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+  setTheme(S.themeSwitcher===false?S.defaultTheme:(saved||S.defaultTheme),false);
 
   const stat=(n,l)=>{const d=el('div','stat');d.append(el('b',null,String(n)),el('span',null,l));return d};
   statsEl.append(
