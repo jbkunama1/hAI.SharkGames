@@ -2,6 +2,7 @@
   const $=id=>document.getElementById(id);
   const grid=$('grid'),empty=$('empty'),q=$('q'),chipsEl=$('chips'),themesEl=$('themes'),statsEl=$('stats');
   const root=document.documentElement,KEY='shark-theme';
+  const PH='https://raw.githubusercontent.com/jbkunama1/trt.TechnikJeopardy/main/game.gif';
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   const safeUrl=u=>{try{return new URL(u).protocol==='https:'?u:null}catch(e){return null}};
   const safeImg=u=>{if(typeof u!=='string'||!u)return null;if(/^assets\/[\w.\-\/]+\.(png|jpe?g|webp|gif|svg)$/i.test(u)&&!u.includes('..'))return u;return safeUrl(u)};
@@ -57,8 +58,11 @@
     list.forEach((g,n)=>{
       const c=el('article','card glass');c.style.setProperty('--i',String(Math.min(n,12)));
       const th=safeImg(g.screenshot||g.thumbnail);
-      if(th){const i=el('img');i.src=th;i.alt='Screenshot '+(g.title||g.id||'');i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';c.append(i)}
-      else c.append(el('div','ph','\ud83e\udd88'));
+      const i=el('img');i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';
+      const usePh=()=>{i.src=PH;i.alt='Platzhalter '+(g.title||g.id||'')};
+      i.addEventListener('error',()=>{if(i.src!==PH)usePh()});
+      if(th){i.alt='Screenshot '+(g.title||g.id||'');i.src=th}else usePh();
+      c.append(i);
       const b=el('div','b');
       b.append(el('h2',null,g.title||g.id));
       const meta=el('div','meta');
