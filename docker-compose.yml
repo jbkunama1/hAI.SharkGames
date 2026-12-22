@@ -1,0 +1,29 @@
+services:
+  sharkgames-portal:
+    build:
+      context: ./portal
+    image: hai-sharkgames-portal:latest
+    container_name: sharkgames-portal
+    restart: unless-stopped
+    ports:
+      - "${PORTAL_PORT:-8180}:8080"
+    networks:
+      - highfishNetwork
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  highfishNetwork:
+    external: true
