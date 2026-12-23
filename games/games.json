@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "games": [
     {
       "id": "hai-kim",
@@ -69,6 +69,17 @@
       "status": "playable"
     },
     {
+      "id": "hai-gameoflife",
+      "title": "hAI Game of Life",
+      "description": "Digitales Lebensreise-Brettspiel für 2–4 Spieler (Lebenspfad): solo gegen Bots, lokal oder live online, mit Drehscheibe, Berufs-, Haus- und Aktionskarten, Tisch-Modus und installierbarer PWA.",
+      "screenshot": "https://raw.githubusercontent.com/jbkunama1/hAI.GameofLife/main/screen_I.png",
+      "repo": "https://github.com/jbkunama1/hAI.GameofLife",
+      "play": "",
+      "genre": "Brettspiel",
+      "tech": ["React", "Vite", "TypeScript", "Tailwind", "Docker"],
+      "status": "prototype"
+    },
+    {
       "id": "aistudio-interiordesigner",
       "title": "Interiordesigner – The Game",
       "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
@@ -109,6 +120,39 @@
       "repo": "",
       "play": "https://labs.google.com/pillowfort/g/f5d17d46-53dd-4e94-ae91-6735246ef589",
       "genre": "Taktik",
+      "tech": ["Google Labs"],
+      "status": "prototype"
+    },
+    {
+      "id": "labs-tatort-wohnzimmer",
+      "title": "Tatort:Wohnzimmer",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://labs.google.com/pillowfort/g/e79b3379-969f-4d06-a375-bb9ac9881358",
+      "genre": "",
+      "tech": ["Google Labs"],
+      "status": "prototype"
+    },
+    {
+      "id": "labs-kaiserreich",
+      "title": "Baue das Kaiserreich",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://labs.google.com/pillowfort/g/1b811725-5bd7-48e5-a87f-2db069fbfe11",
+      "genre": "",
+      "tech": ["Google Labs"],
+      "status": "prototype"
+    },
+    {
+      "id": "labs-kachimoro",
+      "title": "Kachi Moro",
+      "description": "Beschreibung folgt (GitHub-Repo noch nicht verknüpft).",
+      "screenshot": "",
+      "repo": "",
+      "play": "https://labs.google.com/pillowfort/g/571230e0-931e-4de1-852a-b27947c9cd66",
+      "genre": "",
       "tech": ["Google Labs"],
       "status": "prototype"
     }
