@@ -5,7 +5,7 @@
   const PH='https://raw.githubusercontent.com/jbkunama1/trt.TechnikJeopardy/main/game.gif';
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   const safeUrl=u=>{try{return new URL(u).protocol==='https:'?u:null}catch(e){return null}};
-  const safeImg=u=>{if(typeof u!=='string'||!u)return null;if(/^assets\/[\w.\-\/]+\.(png|jpe?g|webp|gif|svg)$/i.test(u)&&!u.includes('..'))return u;return safeUrl(u)};
+  const safeImg=u=>{if(typeof u!=='string'||!u)return null;if(/^\/img\/[a-f0-9]{16}$/.test(u))return u;if(/^assets\/[\w.\-\/]+\.(png|jpe?g|webp|gif|svg)$/i.test(u)&&!u.includes('..'))return u;return safeUrl(u)};
   const link=(cls,label,href)=>{const a=el('a',cls,label);a.href=href;a.rel='noopener noreferrer';a.target='_blank';return a};
 
   let data={settings:{},themes:[],games:[],fonts:[]};
@@ -51,18 +51,41 @@
     }
   }
 
+  function shots(g){
+    const src=(Array.isArray(g.screenshots)&&g.screenshots.length)?g.screenshots:[g.screenshot||g.thumbnail];
+    const imgs=src.map(safeImg).filter(Boolean).slice(0,3);
+    const wrap=el('div','shots');
+    const i=el('img');i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';
+    const name=g.title||g.id||'';
+    const dots=el('div','dots');
+    let cur=0;
+    const usePh=()=>{i.src=PH;i.alt='Platzhalter '+name};
+    i.addEventListener('error',()=>{if(i.src!==PH)usePh()});
+    const set=n=>{
+      cur=n;i.alt='Screenshot '+(n+1)+' '+name;i.src=imgs[n];
+      [...dots.children].forEach((d,k)=>d.setAttribute('aria-pressed',String(k===n)));
+    };
+    wrap.append(i);
+    if(!imgs.length){usePh();return wrap}
+    if(imgs.length>1){
+      imgs.forEach((_,k)=>{
+        const d=el('button');d.type='button';d.setAttribute('aria-label','Bild '+(k+1));
+        d.addEventListener('click',()=>set(k));dots.append(d);
+      });
+      i.addEventListener('click',()=>set((cur+1)%imgs.length));
+      wrap.append(dots);
+    }
+    set(0);
+    return wrap;
+  }
+
   function render(){
     const s=q.value.toLowerCase().trim();grid.replaceChildren();
     const list=games.filter(g=>(!genre||g.genre===genre)&&[g.title,g.description,g.genre,(g.tech||[]).join(' ')].join(' ').toLowerCase().includes(s));
     empty.hidden=list.length>0;
     list.forEach((g,n)=>{
       const c=el('article','card glass');c.style.setProperty('--i',String(Math.min(n,12)));
-      const th=safeImg(g.screenshot||g.thumbnail);
-      const i=el('img');i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';
-      const usePh=()=>{i.src=PH;i.alt='Platzhalter '+(g.title||g.id||'')};
-      i.addEventListener('error',()=>{if(i.src!==PH)usePh()});
-      if(th){i.alt='Screenshot '+(g.title||g.id||'');i.src=th}else usePh();
-      c.append(i);
+      c.append(shots(g));
       const b=el('div','b');
       b.append(el('h2',null,g.title||g.id));
       const meta=el('div','meta');

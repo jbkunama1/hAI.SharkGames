@@ -167,24 +167,52 @@
         await api('DELETE','/api/admin/games/'+encodeURIComponent(g.id));await reload();render();toast('Gelöscht');
       })))));
     const panel=el('section',{class:'panel glass'},el('h2',null,'Spiele ('+S.games.length+')'),list,
-      el('div',{class:'row'},btn('Neues Spiel','pri',()=>{gameEdit={id:'',isNew:true,data:{title:'',description:'',genre:'',status:'prototype',repo:'',play:'',apk:'',screenshot:'',tech:''}};render()})));
+      el('div',{class:'row'},btn('Neues Spiel','pri',()=>{gameEdit={id:'',isNew:true,data:{title:'',description:'',genre:'',status:'prototype',repo:'',play:'',apk:'',screenshot:'',screenshots:[],tech:''}};render()})));
     panel.lastChild.style.marginTop='.8rem';
     return gameEdit?[panel,gameEditor()]:[panel];
   }
 
   function gameEditor(){
     const t=gameEdit,d=t.data;
+    d.screenshots=Array.isArray(d.screenshots)?[...d.screenshots]:[];
     const txt=(k,max,ph)=>{const i=el('input',{type:'text',value:d[k]||'',maxlength:String(max),placeholder:ph||''});i.addEventListener('input',()=>{d[k]=i.value});return i};
     const idIn=el('input',{type:'text',value:t.id,maxlength:'48',placeholder:'z. B. hai-meinspiel',disabled:!t.isNew});
     const desc=el('textarea',{maxlength:'600',value:d.description||''});desc.addEventListener('input',()=>{d.description=desc.value});
     const status=el('select',null,['playable','prototype','wip'].map(x=>el('option',{value:x},x)));
     if(d.status&&!['playable','prototype','wip'].includes(d.status))status.append(el('option',{value:d.status},d.status));
     status.value=d.status||'prototype';status.addEventListener('change',()=>{d.status=status.value});
+
+    const shotBox=el('div',{class:'shotbox'});
+    const drawShots=()=>{
+      shotBox.replaceChildren();
+      d.screenshots.forEach((u,k)=>{
+        shotBox.append(el('div',{class:'shot'},
+          el('img',{class:'thumb',src:u,alt:'Bild '+(k+1)}),
+          el('div',{class:'row'},
+            k>0?btn('\u2190','',()=>{[d.screenshots[k-1],d.screenshots[k]]=[d.screenshots[k],d.screenshots[k-1]];drawShots()}):null,
+            btn('Entfernen','dng',()=>{d.screenshots.splice(k,1);drawShots()}))));
+      });
+      if(d.screenshots.length<3){
+        const f=el('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/gif',multiple:true});
+        f.addEventListener('change',act(async()=>{
+          const files=[...f.files].slice(0,3-d.screenshots.length);
+          for(const file of files){
+            if(file.size>3000000)throw new Error(file.name+': max. 3 MB');
+            const r=await(await api('POST','/api/admin/images',undefined,await file.arrayBuffer())).json();
+            d.screenshots.push(r.url);
+          }
+          drawShots();
+        }));
+        shotBox.append(el('div',{class:'shot'},el('span',{class:'hint'},'Bild hinzufügen ('+d.screenshots.length+'/3)'),f));
+      }
+    };
+    drawShots();
+
     const save=btn('Spiel speichern','pri',act(async()=>{
       const id=idIn.value.trim();
       if(!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(id))throw new Error('ID: nur a-z, 0-9, _ und -');
       if(t.isNew&&S.games.some(x=>x.id===id))throw new Error('ID existiert bereits');
-      const body={title:d.title,description:d.description,genre:d.genre,status:d.status,repo:d.repo,play:d.play,apk:d.apk,screenshot:d.screenshot,
+      const body={title:d.title,description:d.description,genre:d.genre,status:d.status,repo:d.repo,play:d.play,apk:d.apk,screenshot:d.screenshot,screenshots:d.screenshots,
         tech:String(d.tech||'').split(',').map(x=>x.trim()).filter(Boolean)};
       await api('PUT','/api/admin/games/'+encodeURIComponent(id),body);
       gameEdit=null;await reload();render();toast('Spiel gespeichert');
@@ -192,7 +220,9 @@
     return el('section',{class:'panel glass'},el('h2',null,t.isNew?'Neues Spiel':'Spiel bearbeiten'),
       el('div',{class:'grid2'},fld('ID',idIn),fld('Titel',txt('title',80)),fld('Genre',txt('genre',30)),fld('Status',status),
         fld('Beschreibung',desc,true),fld('Repo (https)',txt('repo',300,'https://github.com/...')),fld('Spielen-Link (https)',txt('play',300)),
-        fld('APK-Link (https)',txt('apk',300)),fld('Screenshot (https oder assets/...)',txt('screenshot',300)),fld('Technik (Komma-getrennt)',txt('tech',200))),
+        fld('APK-Link (https)',txt('apk',300)),fld('Bild-URL (optional)',txt('screenshot',300,'https://... oder assets/...')),fld('Technik (Komma-getrennt)',txt('tech',200)),
+        el('div',{class:'fld wide'},'Screenshots (bis zu 3, PNG/JPEG/WebP/GIF, je max. 3 MB)',shotBox),
+        el('p',{class:'hint wide'},'Hochgeladene Bilder haben Vorrang vor der Bild-URL. Das erste Bild ist das Titelbild; Besucher können auf der Karte durch alle Bilder wechseln.')),
       el('div',{class:'row'},btn('Abbrechen','',()=>{gameEdit=null;render()}),save));
   }
 
@@ -211,7 +241,7 @@
       el('section',{class:'panel glass'},el('h2',null,'Export'),
         el('div',{class:'row'},btn('Datenbank exportieren (.db)','',act(()=>download('/api/admin/export/db','sharkgames.db'))),
           btn('JSON exportieren','',act(()=>download('/api/admin/export/json','sharkgames.json')))),
-        el('p',{class:'hint'},'Die .db-Datei enthält Einstellungen, Themes, Spiele und hochgeladene Schriften (SQLite). Das JSON enthält Einstellungen, Themes und Spiele, aber keine Schriftdateien.')),
+        el('p',{class:'hint'},'Die .db-Datei enthält Einstellungen, Themes, Spiele sowie hochgeladene Schriften und Screenshots (SQLite). Das JSON enthält Einstellungen, Themes und Spiele, aber keine Schriftdateien und keine hochgeladenen Bilder.')),
       el('section',{class:'panel glass'},el('h2',null,'JSON-Import'),
         el('div',{class:'grid2'},fld('Datei',file),fld('Modus',mode)),el('div',{class:'row'},imp),
         el('p',{class:'hint'},'Akzeptiert den Export oder eine games.json mit {"games":[...]}. Alle Einträge werden vor dem Speichern geprüft; bei einem Fehler wird nichts geändert.'))

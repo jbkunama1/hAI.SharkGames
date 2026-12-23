@@ -15,6 +15,8 @@ TRUST_PROXY = os.environ.get('TRUST_PROXY', '0') == '1'
 PORT = int(os.environ.get('PORT', '8080'))
 MAX_BODY = 2 * 1024 * 1024
 MAX_FONT = 1_500_000
+MAX_IMAGE = 3 * 1024 * 1024
+MAX_IMAGES = 200
 SESSION_TTL = 8 * 3600
 MIN_PW = 4
 ADMIN_ENABLED = len(ADMIN_PASSWORD) >= MIN_PW
@@ -25,6 +27,8 @@ COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 FONT_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$')
 URL_RE = re.compile(r'^https://[^\s"\'<>\\]{1,290}$')
 IMG_RE = re.compile(r'^assets/[A-Za-z0-9_./-]+\.(png|jpe?g|webp|gif|svg)$', re.I)
+IMG_ID_RE = re.compile(r'^[a-f0-9]{16}$')
+IMG_REF_RE = re.compile(r'^/img/[a-f0-9]{16}$')
 STATUS_RE = re.compile(r'^[a-z0-9 _-]{0,20}$')
 COLOR_KEYS = ['base', 'b1', 'b2', 'b3', 'fg', 'mut', 'ac', 'ink']
 MAX_THEMES, MAX_GAMES, MAX_FONTS = 40, 300, 10
@@ -58,6 +62,18 @@ def db():
     return c
 
 
+def sniff_image(b):
+    if b[:8] == b'\x89PNG\r\n\x1a\n':
+        return 'image/png'
+    if b[:3] == b'\xff\xd8\xff':
+        return 'image/jpeg'
+    if b[:6] in (b'GIF87a', b'GIF89a'):
+        return 'image/gif'
+    if b[:4] == b'RIFF' and b[8:12] == b'WEBP':
+        return 'image/webp'
+    return None
+
+
 def v_str(v, name, mx, req=False):
     if v is None:
         v = ''
@@ -78,6 +94,13 @@ def v_url(v, name):
     if v and not URL_RE.match(v):
         raise VErr(f'{name}: nur https://-Links erlaubt')
     return v
+
+
+def v_shot(v, name):
+    s = v_str(v, name, 300)
+    if s and not (URL_RE.match(s) or IMG_REF_RE.match(s) or (IMG_RE.match(s) and '..' not in s)):
+        raise VErr(f'{name}: https-Link, hochgeladenes Bild oder assets/... Pfad')
+    return s
 
 
 def v_id(v, name='id'):
@@ -108,9 +131,11 @@ def v_theme(d):
 def v_game(d):
     if not isinstance(d, dict):
         raise VErr('Spiel: Objekt erwartet')
-    shot = v_str(d.get('screenshot'), 'screenshot', 300)
-    if shot and not (URL_RE.match(shot) or (IMG_RE.match(shot) and '..' not in shot)):
-        raise VErr('screenshot: https-Link oder assets/... Bildpfad')
+    shot = v_shot(d.get('screenshot'), 'screenshot')
+    shots_in = d.get('screenshots') or []
+    if not isinstance(shots_in, list) or len(shots_in) > 3:
+        raise VErr('screenshots: max. 3 Bilder')
+    shots = [s for s in (v_shot(x, 'screenshots') for x in shots_in) if s]
     tech = d.get('tech') or []
     if not isinstance(tech, list) or len(tech) > 8:
         raise VErr('tech: Liste mit max. 8 Eintraegen')
@@ -120,7 +145,8 @@ def v_game(d):
     return {
         'title': v_str(d.get('title'), 'title', 80, True),
         'description': v_str(d.get('description'), 'description', 600),
-        'screenshot': shot,
+        'screenshot': shot or (shots[0] if shots else ''),
+        'screenshots': shots,
         'repo': v_url(d.get('repo'), 'repo'),
         'play': v_url(d.get('play'), 'play'),
         'apk': v_url(d.get('apk'), 'apk'),
@@ -173,7 +199,8 @@ def init_db():
         'CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);'
         'CREATE TABLE IF NOT EXISTS themes(id TEXT PRIMARY KEY, data TEXT NOT NULL, pos INTEGER NOT NULL DEFAULT 0);'
         'CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY, data TEXT NOT NULL, pos INTEGER NOT NULL DEFAULT 0);'
-        'CREATE TABLE IF NOT EXISTS fonts(name TEXT PRIMARY KEY, data BLOB NOT NULL);')
+        'CREATE TABLE IF NOT EXISTS fonts(name TEXT PRIMARY KEY, data BLOB NOT NULL);'
+        'CREATE TABLE IF NOT EXISTS images(id TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL);')
     if not c.execute('SELECT 1 FROM themes').fetchone():
         for i, t in enumerate(DEFAULT_THEMES):
             d = {'label': t[1], **dict(zip(COLOR_KEYS, t[2:10])), 'glassAlpha': t[10]}
@@ -326,12 +353,12 @@ class H(BaseHTTPRequestHandler):
     def err(self, code, msg, headers=None):
         self.js(code, {'error': msg}, headers)
 
-    def body(self):
+    def body(self, limit=MAX_BODY):
         try:
             n = int(self.headers.get('Content-Length', '0'))
         except ValueError:
             raise VErr('Content-Length ungueltig')
-        if n < 0 or n > MAX_BODY:
+        if n < 0 or n > limit:
             raise VErr('Anfrage zu gross')
         return self.rfile.read(n) if n else b''
 
@@ -375,6 +402,8 @@ class H(BaseHTTPRequestHandler):
                 return self.js(200, data)
             if path.startswith('/fonts/'):
                 return self.font(path)
+            if path.startswith('/img/'):
+                return self.image(path)
             return self.static(path)
         except VErr as e:
             self.err(400, str(e))
@@ -409,6 +438,17 @@ class H(BaseHTTPRequestHandler):
         if not r:
             return self.err(404, 'Nicht gefunden')
         self.out(200, bytes(r['data']), 'font/woff2', {'Cache-Control': 'public, max-age=300'})
+
+    def image(self, path):
+        iid = path[len('/img/'):]
+        if not IMG_ID_RE.match(iid):
+            return self.err(404, 'Nicht gefunden')
+        c = db()
+        r = c.execute('SELECT mime,data FROM images WHERE id=?', (iid,)).fetchone()
+        c.close()
+        if not r:
+            return self.err(404, 'Nicht gefunden')
+        self.out(200, bytes(r['data']), r['mime'], {'Cache-Control': 'public, max-age=31536000, immutable'})
 
     def api(self, method, path):
         if path == '/api/public' and method == 'GET':
@@ -508,6 +548,24 @@ class H(BaseHTTPRequestHandler):
                 return self.js(200, {'ok': True})
             if method == 'DELETE':
                 c.execute('DELETE FROM games WHERE id=?', (gid,))
+                c.commit()
+                return self.js(200, {'ok': True})
+        if parts[0] == 'images':
+            if method == 'POST' and len(parts) == 1:
+                data = self.body(MAX_IMAGE)
+                mime = sniff_image(data)
+                if not mime:
+                    raise VErr('Nur PNG, JPEG, WebP oder GIF erlaubt')
+                if c.execute('SELECT COUNT(*) FROM images').fetchone()[0] >= MAX_IMAGES:
+                    raise VErr(f'Max. {MAX_IMAGES} Bilder gespeichert')
+                iid = secrets.token_hex(8)
+                c.execute('INSERT INTO images VALUES(?,?,?)', (iid, mime, data))
+                c.commit()
+                return self.js(200, {'id': iid, 'url': '/img/' + iid})
+            if method == 'DELETE' and len(parts) == 2:
+                if not IMG_ID_RE.match(parts[1]):
+                    raise VErr('Bild-ID ungueltig')
+                c.execute('DELETE FROM images WHERE id=?', (parts[1],))
                 c.commit()
                 return self.js(200, {'ok': True})
         if parts[0] == 'fonts':
