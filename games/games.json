@@ -72,12 +72,12 @@
       "id": "hai-gameoflife",
       "title": "hAI Game of Life",
       "description": "Digitales Lebensreise-Brettspiel für 2–4 Spieler (Lebenspfad): solo gegen Bots, lokal oder live online, mit Drehscheibe, Berufs-, Haus- und Aktionskarten, Tisch-Modus und installierbarer PWA.",
-      "screenshot": "https://raw.githubusercontent.com/jbkunama1/hAI.GameofLife/main/screen_I.png",
+      "screenshot": "",
       "repo": "https://github.com/jbkunama1/hAI.GameofLife",
-      "play": "",
+      "play": "https://hai-gameoflife-632171565325.europe-west2.run.app",
       "genre": "Brettspiel",
       "tech": ["React", "Vite", "TypeScript", "Tailwind", "Docker"],
-      "status": "prototype"
+      "status": "playable"
     },
     {
       "id": "aistudio-interiordesigner",
