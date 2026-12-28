@@ -193,6 +193,17 @@
       "genre": "Brettspiel",
       "tech": ["React", "Vite", "TypeScript", "Tailwind", "Docker"],
       "status": "playable"
+    },
+    {
+      "id": "hai-sharkgames-cluedo",
+      "title": "Cluedo",
+      "description": "Fan-Projekt des Detektiv-Deduktionsspiels nach Cluedo (nicht affiliiert): Täter, Waffe und Raum finden. Solo gegen drei Bot-Stufen oder Hot-Seat, Notizblock, Spielstand im Browser, mobil spielbar.",
+      "screenshot": "",
+      "repo": "https://github.com/jbkunama1/hAI.SharkGames_Cluedo",
+      "play": "https://jbkunama1.github.io/hAI.SharkGames_Cluedo/",
+      "genre": "Brettspiel",
+      "tech": ["React", "Vite", "TypeScript", "Docker"],
+      "status": "playable"
     }
   ]
 }
