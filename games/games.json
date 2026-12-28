@@ -171,6 +171,17 @@
         "Docker"
       ],
       "status": "playable"
+    },
+    {
+      "id": "hai-sharkgames-kontinente",
+      "title": "Kontinente",
+      "description": "Fan-Projekt eines Eroberungs-Brettspiels (nicht affiliiert): Weltkarte mit 42 Gebieten, Szenarien Klassisch, 1914, 1939 und Heute mit realen Armeestärken, drei Bot-Stufen, mobile Listenansicht, PWA, Deutsch/Englisch.",
+      "screenshot": "https://raw.githubusercontent.com/jbkunama1/hAI.SharkGames_Kontinente/main/docs/screenshots/desktop.png",
+      "repo": "https://github.com/jbkunama1/hAI.SharkGames_Kontinente",
+      "play": "https://jbkunama1.github.io/hAI.SharkGames_Kontinente/",
+      "genre": "Strategie",
+      "tech": ["Svelte", "Vite", "TypeScript", "Docker"],
+      "status": "playable"
     }
   ]
 }
