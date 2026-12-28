@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "games": [
     {
       "id": "hai-kim",
@@ -155,6 +155,22 @@
       "genre": "",
       "tech": ["Google Labs"],
       "status": "prototype"
+    },
+    {
+      "id": "hai-murdoku",
+      "title": "Murdoku",
+      "description": "Logik-Krimi auf dem Raster: Aus Hinweisen ermitteln, wo jede Person steht und wer allein mit dem Opfer war. Mobile-first, Tagesrätsel, Highscore, TV-Modus mit QR-Beitritt und Multiplayer für bis zu 6 Spieler (Wettbewerb oder Koop).",
+      "screenshot": "assets/hai-murdoku.png",
+      "repo": "https://github.com/jbkunama1/hAI.SharkGames_Murdoku",
+      "genre": "Rätsel",
+      "tech": [
+        "TypeScript",
+        "Svelte",
+        "Fastify",
+        "SQLite",
+        "Docker"
+      ],
+      "status": "playable"
     }
   ]
 }
